@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import AuthenticationCard from '@/Components/AuthenticationCard.vue';
 import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
 import Banner from '@/Components/Banner.vue';
@@ -7,16 +8,21 @@ import { Field, FieldLabel, FieldError } from '@/packages/ui/src/field';
 import PrimaryButton from '@/packages/ui/src/Buttons/PrimaryButton.vue';
 import TextInput from '@/packages/ui/src/Input/TextInput.vue';
 
-withDefaults(
+const props = withDefaults(
     defineProps<{
         canResetPassword?: boolean;
         status?: string;
+        oidcLogin?: { label: string; url: string; passwordLogin: boolean } | null;
     }>(),
     {
         canResetPassword: false,
         status: '',
+        oidcLogin: null,
     }
 );
+
+// Single sign-on can turn off password login (see OIDC.md)
+const passwordLogin = computed(() => props.oidcLogin?.passwordLogin !== false);
 
 const form = useForm({
     email: '',
@@ -48,7 +54,7 @@ const page = usePage<{
             <AuthenticationCardLogo />
         </template>
 
-        <template #actions>
+        <template v-if="passwordLogin" #actions>
             <Link
                 class="py-8 text-text-secondary text-sm font-medium opacity-90 hover:opacity-100 transition"
                 :href="route('register')">
@@ -70,7 +76,7 @@ const page = usePage<{
         <!-- Extension seam: alternative-auth errors (e.g. SSO callback failures) -->
         <slot name="error" />
 
-        <form @submit.prevent="submit">
+        <form v-if="passwordLogin" @submit.prevent="submit">
             <Field>
                 <FieldLabel for="email">Email</FieldLabel>
                 <TextInput
@@ -112,6 +118,17 @@ const page = usePage<{
                 </PrimaryButton>
             </div>
         </form>
+
+        <!-- Single sign-on (see OIDC.md) -->
+        <div
+            v-if="oidcLogin"
+            :class="passwordLogin ? 'mt-6 border-t border-border-secondary pt-6' : ''">
+            <a
+                :href="oidcLogin.url"
+                class="flex w-full h-9 items-center justify-center rounded-lg border border-button-secondary-border bg-button-secondary-background text-sm font-medium text-text-primary shadow-sm transition hover:bg-button-secondary-background-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {{ oidcLogin.label }}
+            </a>
+        </div>
 
         <!-- Extension seam: alternative auth methods (e.g. SSO providers) -->
         <slot name="alternatives" />

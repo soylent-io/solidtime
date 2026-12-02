@@ -22,6 +22,7 @@
         "laravel/framework": "^13.0",
         "laravel/octane": "^2.3",
         "laravel/passport": "^13.10.0",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "league/csv": "^9.16.0",
         "league/flysystem-aws-s3-v3": "^3.0",
