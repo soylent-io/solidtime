@@ -13,6 +13,7 @@ use App\Extensions\Fortify\CustomTwoFactorLoginResponse;
 use App\Models\User;
 use App\Service\AuthenticationContract;
 use App\Service\IdentityConfirmationService;
+use App\Service\Oidc\OidcLoginService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -71,6 +72,7 @@ class FortifyServiceProvider extends ServiceProvider
             return Inertia::render('Auth/Login', [
                 'canResetPassword' => Route::has('password.request'),
                 'status' => session('status'),
+                'oidcLogin' => app(OidcLoginService::class)->loginButton(),
             ]);
         });
 
